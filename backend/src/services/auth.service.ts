@@ -7,7 +7,7 @@ import type { LoginInput, RegisterInput } from "../validators/auth.validator.js"
 const SALT_ROUNDS = 10;
 const JWT_EXPIRES_IN = "7d";
 
-const getJwtSecret = (): string => {
+export const getJwtSecret = (): string => {
   const secret = process.env.JWT_SECRET;
   if (secret) {
     return secret;
