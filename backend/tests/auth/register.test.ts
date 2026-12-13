@@ -27,4 +27,13 @@ describe("POST /api/auth/register", () => {
     expect(savedUser).not.toBeNull();
     expect(savedUser?.password).not.toBe(payload.password);
   });
+
+  it("should return 400 when required fields are missing", async () => {
+    const res = await request(app).post("/api/auth/register").send({});
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(Array.isArray(res.body.errors)).toBe(true);
+    expect(res.body.errors.length).toBeGreaterThan(0);
+  });
 });
