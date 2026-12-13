@@ -72,5 +72,29 @@
  *             example:
  *               success: false
  *               message: Event not found
+ * /api/bookings/me:
+ *   get:
+ *     summary: Get authenticated user's bookings
+ *     description: Returns all confirmed and cancelled bookings belonging to the authenticated user, sorted newest first with populated event summary details.
+ *     tags:
+ *       - Bookings
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: User bookings retrieved successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/MyBookingsResponse"
+ *       401:
+ *         description: Authentication required or token invalid/expired
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ErrorResponse"
+ *             example:
+ *               success: false
+ *               message: Authentication token is required
  */
 export {};
