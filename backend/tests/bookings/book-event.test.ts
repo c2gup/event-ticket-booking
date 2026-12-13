@@ -64,4 +64,46 @@ describe("POST /api/events/:id/book", () => {
     const updatedEvent = await Event.findById(upcomingEvent._id);
     expect(updatedEvent?.availableSeats).toBe(8);
   });
+
+  it("should reject booking when requested tickets exceed available seats", async () => {
+    const hashedPassword = await bcrypt.hash("UserPassword123!", 10);
+    const user = await User.create({
+      name: "Normal User",
+      email: "limited-seats@example.com",
+      password: hashedPassword,
+      role: "user",
+    });
+
+    const token = jwt.sign(
+      { userId: user._id.toString(), role: user.role },
+      getJwtSecret(),
+      { expiresIn: "7d" }
+    );
+
+    const upcomingEvent = await Event.create({
+      eventCode: "BOOK-102",
+      name: "Limited Seat Concert",
+      venue: "Small Venue",
+      category: "concert",
+      date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      ticketPrice: 500,
+      totalSeats: 5,
+      availableSeats: 2,
+    });
+
+    const res = await request(app)
+      .post(`/api/events/${upcomingEvent._id.toString()}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ tickets: 3 });
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toMatch(/not enough available seats/i);
+
+    const unchangedEvent = await Event.findById(upcomingEvent._id);
+    expect(unchangedEvent?.availableSeats).toBe(2);
+
+    const bookingCount = await Booking.countDocuments();
+    expect(bookingCount).toBe(0);
+  });
 });
