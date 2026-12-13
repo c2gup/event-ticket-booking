@@ -1,8 +1,10 @@
 import { Ticket } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
+  const { user } = useAuth();
 
   return (
     <footer className="mt-auto border-t border-light-outline-variant bg-light-surface-container-low">
@@ -30,12 +32,14 @@ export function Footer() {
           >
             My Bookings
           </Link>
-          <Link
-            to="/admin"
-            className="text-xs font-medium text-light-on-surface-variant transition-colors hover:text-light-on-surface"
-          >
-            Organizer Portal
-          </Link>
+          {user?.role === 'admin' && (
+            <Link
+              to="/admin"
+              className="text-xs font-medium text-light-on-surface-variant transition-colors hover:text-light-on-surface"
+            >
+              Admin Dashboard
+            </Link>
+          )}
         </nav>
       </div>
     </footer>

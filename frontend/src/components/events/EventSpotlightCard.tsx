@@ -1,5 +1,6 @@
 import { Calendar, MapPin, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useAuth } from '../../hooks/useAuth';
 import type { EventItem } from '../../types';
 import {
   EVENT_CATEGORY_META,
@@ -18,6 +19,7 @@ export function EventSpotlightCard({
   isLoading,
   onBookClick,
 }: EventSpotlightCardProps) {
+  const { user } = useAuth();
   if (isLoading) {
     return (
       <div
@@ -55,14 +57,18 @@ export function EventSpotlightCard({
         </div>
         <div className="flex items-center justify-between gap-4 p-6">
           <p className="text-sm text-light-on-surface-variant">
-            Organizers can add events from the portal.
+            {user?.role === 'admin'
+              ? 'Publish new upcoming events from your admin dashboard.'
+              : 'Check back soon for newly announced live events.'}
           </p>
-          <Link
-            to="/admin"
-            className="inline-flex shrink-0 items-center rounded-full bg-light-primary px-4 py-2 text-sm font-semibold text-light-on-primary transition-colors hover:bg-light-primary-container"
-          >
-            Host Event
-          </Link>
+          {user?.role === 'admin' && (
+            <Link
+              to="/admin"
+              className="inline-flex shrink-0 items-center rounded-full bg-light-primary px-4 py-2 text-sm font-semibold text-light-on-primary transition-colors hover:bg-light-primary-container"
+            >
+              Create Event
+            </Link>
+          )}
         </div>
       </article>
     );

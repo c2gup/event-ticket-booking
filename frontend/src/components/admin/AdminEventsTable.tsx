@@ -36,7 +36,7 @@ export function AdminEventsTable({
   });
 
   return (
-    <section className="flex flex-col overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest lg:col-span-8">
+    <section className="flex w-full flex-col overflow-hidden rounded-xl border border-light-outline-variant bg-light-surface-container-lowest">
       <header className="flex flex-col justify-between gap-4 border-b border-light-outline-variant p-6 sm:flex-row sm:items-center">
         <div>
           <h2
@@ -88,7 +88,7 @@ export function AdminEventsTable({
           <p className="text-xs text-light-on-surface-variant">
             {normalizedQuery
               ? 'Try another search term or clear the filter.'
-              : 'Create a new event using the form on the right.'}
+              : 'Click "Add Event" above to publish your first upcoming event.'}
           </p>
         </div>
       ) : (

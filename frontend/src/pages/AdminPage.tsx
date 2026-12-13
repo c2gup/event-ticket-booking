@@ -1,14 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
-  ArrowLeft,
   CheckCircle2,
-  LogIn,
   Plus,
-  ShieldAlert,
   X,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { parseApiError } from '../api/api-error';
 import { getUpcomingEvents } from '../api/events.api';
 import {
@@ -19,9 +16,14 @@ import {
 } from '../components/admin/AdminEventModals';
 import { AdminEventsTable } from '../components/admin/AdminEventsTable';
 import { AdminMetrics } from '../components/admin/AdminMetrics';
-import { CreateEventPanel } from '../components/admin/CreateEventPanel';
+import { CreateEventModal } from '../components/admin/CreateEventModal';
 import { useAuth } from '../hooks/useAuth';
 import type { EventItem } from '../types';
+
+interface ToastState {
+  title: string;
+  detail: string;
+}
 
 export function AdminPage() {
   const { user, isAuthenticated } = useAuth();
@@ -32,6 +34,7 @@ export function AdminPage() {
   const [isLoading, setIsLoading] = useState(isAdmin);
   const [loadError, setLoadError] = useState<string | null>(null);
 
+  const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [detailsEvent, setDetailsEvent] = useState<EventItem | null>(null);
   const [seatsEvent, setSeatsEvent] = useState<EventItem | null>(null);
   const [editEvent, setEditEvent] = useState<EventItem | null>(null);
@@ -39,7 +42,7 @@ export function AdminPage() {
     null
   );
 
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [toast, setToast] = useState<ToastState | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -70,14 +73,14 @@ export function AdminPage() {
     };
   }, [isAdmin]);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
+  const showToast = (title: string, detail: string) => {
+    setToast({ title, detail });
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current);
     }
     toastTimerRef.current = window.setTimeout(() => {
-      setToastMessage(null);
-    }, 3500);
+      setToast(null);
+    }, 4000);
   };
 
   const handleRetryLoad = () => {
@@ -96,74 +99,16 @@ export function AdminPage() {
   };
 
   if (!isAuthenticated || !user) {
-    return (
-      <section className="flex flex-1 items-center justify-center bg-light-surface px-4 py-12 sm:px-6">
-        <div className="w-full max-w-md rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 text-center sm:p-8">
-          <div className="mx-auto inline-flex size-12 items-center justify-center rounded-full bg-light-primary/10 text-light-primary">
-            <LogIn className="size-6" aria-hidden="true" />
-          </div>
-          <h1 className="mt-4 font-headline text-2xl font-semibold text-light-on-surface">
-            Administrator Sign In Required
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-light-on-surface-variant">
-            Sign in with an administrator account to create events, manage
-            capacity, or update schedules.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-light-outline-variant px-4 py-2 text-sm font-semibold text-light-on-surface hover:bg-light-surface-container-low"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              <span>Back to Events</span>
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 rounded-full bg-light-primary px-5 py-2 text-sm font-semibold text-light-on-primary hover:bg-light-primary-container"
-            >
-              <LogIn className="size-4" aria-hidden="true" />
-              <span>Sign In</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-    );
+    return <Navigate to="/login" replace />;
   }
 
   if (user.role !== 'admin') {
-    return (
-      <section className="flex flex-1 items-center justify-center bg-light-surface px-4 py-12 sm:px-6">
-        <div className="w-full max-w-md rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 text-center sm:p-8">
-          <div className="mx-auto inline-flex size-12 items-center justify-center rounded-full bg-light-error-container text-light-on-error-container">
-            <ShieldAlert className="size-6" aria-hidden="true" />
-          </div>
-          <h1 className="mt-4 font-headline text-2xl font-semibold text-light-on-surface">
-            Admin Access Required
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-light-on-surface-variant">
-            Your account ({user.email}) has role{' '}
-            <span className="font-mono font-semibold text-light-on-surface">
-              {user.role}
-            </span>
-            . Only administrators can manage events.
-          </p>
-          <div className="mt-6 flex justify-center">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-2 rounded-full bg-light-primary px-5 py-2 text-sm font-semibold text-light-on-primary hover:bg-light-primary-container"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              <span>Browse Upcoming Events</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-    );
+    return <Navigate to="/" replace />;
   }
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-8 pb-24 sm:px-6 lg:px-8">
-      {/* Page Title & Quick Action */}
+      {/* Page Title & Add Event Button */}
       <section className="flex flex-col justify-between gap-4 border-b border-light-outline-variant pb-6 sm:flex-row sm:items-end">
         <div className="flex flex-col gap-1">
           <span className="text-xs font-semibold uppercase tracking-wider text-light-primary">
@@ -178,13 +123,14 @@ export function AdminPage() {
           </p>
         </div>
 
-        <a
-          href="#create-event-panel"
-          className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-light-primary px-5 py-2.5 text-sm font-semibold text-light-on-primary transition-colors hover:bg-light-primary-container sm:self-auto"
+        <button
+          type="button"
+          onClick={() => setIsCreateModalOpen(true)}
+          className="inline-flex items-center justify-center gap-2 self-start rounded-full bg-light-primary px-5 py-2.5 text-sm font-semibold text-light-on-primary shadow-xs transition-colors hover:bg-light-primary-container sm:self-auto"
         >
           <Plus className="size-4" aria-hidden="true" />
-          <span>New Event</span>
-        </a>
+          <span>Add Event</span>
+        </button>
       </section>
 
       {loadError && (
@@ -208,29 +154,33 @@ export function AdminPage() {
 
       <AdminMetrics events={events} />
 
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-        <AdminEventsTable
-          events={events}
-          searchQuery={searchQuery}
-          onSearchChange={setSearchQuery}
-          isLoading={isLoading}
-          onViewDetails={setDetailsEvent}
-          onAddSeats={setSeatsEvent}
-          onEdit={setEditEvent}
-          onDelete={setDeleteTargetEvent}
-        />
+      <AdminEventsTable
+        events={events}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        isLoading={isLoading}
+        onViewDetails={setDetailsEvent}
+        onAddSeats={setSeatsEvent}
+        onEdit={setEditEvent}
+        onDelete={setDeleteTargetEvent}
+      />
 
-        <CreateEventPanel
-          onCreated={(createdEvent) => {
-            setEvents((prev) =>
-              [createdEvent, ...prev].sort((a, b) =>
-                a.date.localeCompare(b.date)
-              )
-            );
-            showToast(`Created "${createdEvent.name}".`);
-          }}
-        />
-      </div>
+      <CreateEventModal
+        open={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onCreated={(createdEvent) => {
+          setIsCreateModalOpen(false);
+          setEvents((prev) =>
+            [createdEvent, ...prev].sort((a, b) =>
+              a.date.localeCompare(b.date)
+            )
+          );
+          showToast(
+            'Event created',
+            `"${createdEvent.name}" (${createdEvent.eventCode}) is now live.`
+          );
+        }}
+      />
 
       <EventDetailsModal
         event={detailsEvent}
@@ -245,7 +195,10 @@ export function AdminPage() {
             prev.map((ev) => (ev._id === updated._id ? updated : ev))
           );
           setSeatsEvent(null);
-          showToast(`Added ${addedSeats} seats to ${updated.name}.`);
+          showToast(
+            'Capacity updated',
+            `Added ${addedSeats} seats to "${updated.name}".`
+          );
         }}
       />
 
@@ -259,7 +212,7 @@ export function AdminPage() {
               .sort((a, b) => a.date.localeCompare(b.date))
           );
           setEditEvent(null);
-          showToast(`Updated "${updated.name}".`);
+          showToast('Event updated', `Saved changes to "${updated.name}".`);
         }}
       />
 
@@ -269,25 +222,32 @@ export function AdminPage() {
         onSuccess={(deleted) => {
           setEvents((prev) => prev.filter((ev) => ev._id !== deleted._id));
           setDeleteTargetEvent(null);
-          showToast(`Deleted "${deleted.name}".`);
+          showToast(
+            'Event deleted',
+            `Removed "${deleted.name}" from upcoming events.`
+          );
         }}
       />
 
-      {toastMessage && (
+      {toast && (
         <div
           role="status"
-          className="fixed right-6 bottom-6 z-40 flex items-center gap-3 rounded-xl border border-light-outline-variant bg-light-inverse-surface px-5 py-3 text-sm text-light-inverse-on-surface shadow-xl"
+          className="fixed right-6 bottom-6 z-50 flex max-w-sm items-start gap-3 rounded-xl border border-light-outline-variant bg-light-inverse-surface px-4 py-3.5 text-light-inverse-on-surface shadow-2xl"
         >
-          <CheckCircle2
-            className="size-4.5 shrink-0 text-light-inverse-primary"
-            aria-hidden="true"
-          />
-          <span>{toastMessage}</span>
+          <span className="mt-0.5 inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+            <CheckCircle2 className="size-4" aria-hidden="true" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold text-white">{toast.title}</p>
+            <p className="mt-0.5 text-xs text-light-inverse-on-surface/85">
+              {toast.detail}
+            </p>
+          </div>
           <button
             type="button"
-            onClick={() => setToastMessage(null)}
+            onClick={() => setToast(null)}
             aria-label="Dismiss notification"
-            className="rounded-full p-1 text-light-inverse-on-surface/70 hover:text-light-inverse-on-surface"
+            className="rounded-full p-1 text-light-inverse-on-surface/70 transition-colors hover:bg-white/10 hover:text-white"
           >
             <X className="size-4" aria-hidden="true" />
           </button>

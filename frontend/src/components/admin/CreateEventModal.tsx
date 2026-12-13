@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Plus, X } from 'lucide-react';
 import { parseApiError } from '../../api/api-error';
 import { createEvent } from '../../api/events.api';
 import type { EventCategory, EventItem } from '../../types';
@@ -8,8 +8,11 @@ import {
   toIsoDateString,
 } from '../../utils/event-formatters';
 import { FormAlert } from '../common/FormAlert';
+import { ModalDialog } from '../common/ModalDialog';
 
-interface CreateEventPanelProps {
+interface CreateEventModalProps {
+  open: boolean;
+  onClose: () => void;
   onCreated: (createdEvent: EventItem) => void;
 }
 
@@ -33,10 +36,19 @@ const INITIAL_CREATE_STATE: CreateFormState = {
   totalSeats: '',
 };
 
-export function CreateEventPanel({ onCreated }: CreateEventPanelProps) {
+function CreateEventModalBody({
+  isSubmitting,
+  setIsSubmitting,
+  onClose,
+  onCreated,
+}: {
+  isSubmitting: boolean;
+  setIsSubmitting: (next: boolean) => void;
+  onClose: () => void;
+  onCreated: (createdEvent: EventItem) => void;
+}) {
   const [form, setForm] = useState<CreateFormState>(INITIAL_CREATE_STATE);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -76,34 +88,47 @@ export function CreateEventPanel({ onCreated }: CreateEventPanelProps) {
         totalSeats: seats,
       });
 
-      setForm(INITIAL_CREATE_STATE);
       onCreated(created);
     } catch (error) {
-      const parsed = parseApiError(error);
-      setErrorMessage(parsed.message);
+      setErrorMessage(parseApiError(error).message);
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <section
-      id="create-event-panel"
-      className="flex flex-col gap-4 rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 lg:col-span-4"
-    >
-      <header className="flex flex-col gap-1 border-b border-light-outline-variant pb-4">
-        <h2 className="font-headline text-2xl font-semibold text-light-on-surface">
-          Create Event
-        </h2>
-        <p className="text-xs text-light-on-surface-variant">
-          Publish a new event directly to the Encore catalog.
-        </p>
+    <form onSubmit={handleSubmit} className="flex flex-col gap-5 p-6">
+      <header className="flex items-start justify-between gap-4 border-b border-light-outline-variant pb-4">
+        <div className="flex flex-col gap-1">
+          <span className="text-xs font-semibold uppercase tracking-wider text-light-primary">
+            New Event Listing
+          </span>
+          <h2
+            id="create-event-modal-title"
+            className="font-headline text-2xl font-semibold text-light-on-surface"
+          >
+            Create Event
+          </h2>
+          <p className="text-xs text-light-on-surface-variant">
+            Publish a new upcoming event directly to the Encore catalog.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={isSubmitting}
+          aria-label="Close create event modal"
+          className="inline-flex size-9 items-center justify-center rounded-full text-light-on-surface-variant transition-colors hover:bg-light-surface-container-low disabled:opacity-50"
+        >
+          <X className="size-4.5" aria-hidden="true" />
+        </button>
       </header>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-        {errorMessage && <FormAlert message={errorMessage} />}
+      {errorMessage && <FormAlert message={errorMessage} />}
 
-        <div className="flex flex-col gap-1">
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="create-title"
             className="text-xs font-semibold text-light-on-surface"
@@ -120,12 +145,12 @@ export function CreateEventPanel({ onCreated }: CreateEventPanelProps) {
               setForm((prev) => ({ ...prev, name: e.target.value }))
             }
             placeholder="e.g., Indie Vinyl Listening Night"
-            className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:outline-none"
+            className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-sm text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:outline-none"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
             <label
               htmlFor="create-code"
               className="text-xs font-semibold text-light-on-surface"
@@ -145,11 +170,11 @@ export function CreateEventPanel({ onCreated }: CreateEventPanelProps) {
                 }))
               }
               placeholder="JAZZ2026"
-              className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 font-mono text-sm uppercase text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:outline-none"
+              className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 font-mono text-sm uppercase text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:outline-none"
             />
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <label
               htmlFor="create-category"
               className="text-xs font-semibold text-light-on-surface"
@@ -166,7 +191,7 @@ export function CreateEventPanel({ onCreated }: CreateEventPanelProps) {
                   category: e.target.value as EventCategory,
                 }))
               }
-              className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface focus:border-light-primary focus:outline-none"
+              className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-sm text-light-on-surface focus:border-light-primary focus:outline-none"
             >
               {EVENT_CATEGORIES.map(({ value, badge }) => (
                 <option key={value} value={value}>
@@ -177,7 +202,7 @@ export function CreateEventPanel({ onCreated }: CreateEventPanelProps) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="create-date"
             className="text-xs font-semibold text-light-on-surface"
@@ -193,11 +218,11 @@ export function CreateEventPanel({ onCreated }: CreateEventPanelProps) {
             onChange={(e) =>
               setForm((prev) => ({ ...prev, date: e.target.value }))
             }
-            className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface focus:border-light-primary focus:outline-none"
+            className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-sm text-light-on-surface focus:border-light-primary focus:outline-none"
           />
         </div>
 
-        <div className="flex flex-col gap-1">
+        <div className="flex flex-col gap-1.5">
           <label
             htmlFor="create-venue"
             className="text-xs font-semibold text-light-on-surface"
@@ -214,12 +239,12 @@ export function CreateEventPanel({ onCreated }: CreateEventPanelProps) {
               setForm((prev) => ({ ...prev, venue: e.target.value }))
             }
             placeholder="e.g., SFJAZZ Center · San Francisco"
-            className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:outline-none"
+            className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-sm text-light-on-surface placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:outline-none"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-4">
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <label
               htmlFor="create-price"
               className="text-xs font-semibold text-light-on-surface"
@@ -238,11 +263,11 @@ export function CreateEventPanel({ onCreated }: CreateEventPanelProps) {
                 setForm((prev) => ({ ...prev, ticketPrice: e.target.value }))
               }
               placeholder="45"
-              className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface tabular-nums placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:outline-none"
+              className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-sm text-light-on-surface tabular-nums placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:outline-none"
             />
           </div>
 
-          <div className="flex flex-col gap-1">
+          <div className="flex flex-col gap-1.5">
             <label
               htmlFor="create-seats"
               className="text-xs font-semibold text-light-on-surface"
@@ -261,26 +286,66 @@ export function CreateEventPanel({ onCreated }: CreateEventPanelProps) {
                 setForm((prev) => ({ ...prev, totalSeats: e.target.value }))
               }
               placeholder="80"
-              className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface tabular-nums placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:outline-none"
+              className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-sm text-light-on-surface tabular-nums placeholder:text-light-on-surface-variant/70 focus:border-light-primary focus:outline-none"
             />
           </div>
         </div>
+      </div>
 
+      <footer className="flex items-center justify-end gap-2.5 border-t border-light-outline-variant pt-4">
+        <button
+          type="button"
+          onClick={onClose}
+          disabled={isSubmitting}
+          className="rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-5 py-2 text-xs font-semibold text-light-on-surface transition-colors hover:bg-light-surface-container-low disabled:opacity-50"
+        >
+          Cancel
+        </button>
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-1 inline-flex w-full items-center justify-center gap-2 rounded-full bg-light-primary px-6 py-2.5 text-sm font-semibold text-light-on-primary transition-colors hover:bg-light-primary-container disabled:cursor-not-allowed disabled:opacity-70"
+          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-light-primary px-5 py-2 text-xs font-semibold text-light-on-primary transition-colors hover:bg-light-primary-container disabled:cursor-not-allowed disabled:opacity-70"
         >
           {isSubmitting ? (
             <>
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
               <span>Creating...</span>
             </>
           ) : (
-            <span>Create Event</span>
+            <>
+              <Plus className="size-3.5" aria-hidden="true" />
+              <span>Create Event</span>
+            </>
           )}
         </button>
-      </form>
-    </section>
+      </footer>
+    </form>
+  );
+}
+
+export function CreateEventModal({
+  open,
+  onClose,
+  onCreated,
+}: CreateEventModalProps) {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  return (
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      labelledBy="create-event-modal-title"
+      preventClose={isSubmitting}
+      maxWidthClass="max-w-lg"
+    >
+      {open && (
+        <CreateEventModalBody
+          isSubmitting={isSubmitting}
+          setIsSubmitting={setIsSubmitting}
+          onClose={onClose}
+          onCreated={onCreated}
+        />
+      )}
+    </ModalDialog>
   );
 }
