@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
 import { AppError } from "../utils/app-error.js";
-import type { RegisterInput } from "../validators/auth.validator.js";
+import type { LoginInput, RegisterInput } from "../validators/auth.validator.js";
 
 const SALT_ROUNDS = 10;
 const JWT_EXPIRES_IN = "7d";
@@ -78,6 +78,27 @@ export const registerUser = async (input: RegisterInput): Promise<AuthResult> =>
   }
 
   const user = toAuthUserDTO(createdUser);
+  const token = signAuthToken(user.id, user.role);
+
+  return { user, token };
+};
+
+/**
+ * Authenticates an existing user by email and password and issues a JWT token.
+ */
+export const loginUser = async (input: LoginInput): Promise<AuthResult> => {
+  const existingUser = await User.findOne({ email: input.email }).select("+password");
+
+  if (!existingUser) {
+    throw new AppError(401, "Invalid email or password");
+  }
+
+  const isPasswordValid = await bcrypt.compare(input.password, existingUser.password);
+  if (!isPasswordValid) {
+    throw new AppError(401, "Invalid email or password");
+  }
+
+  const user = toAuthUserDTO(existingUser);
   const token = signAuthToken(user.id, user.role);
 
   return { user, token };
