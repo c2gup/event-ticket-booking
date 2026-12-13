@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
-import { bookEventTickets, getUserBookings } from "../services/booking.service.js";
+import {
+  bookEventTickets,
+  cancelBooking,
+  getUserBookings,
+} from "../services/booking.service.js";
 import { AppError } from "../utils/app-error.js";
 import type { BookEventInput } from "../validators/booking.validator.js";
 
@@ -36,5 +40,22 @@ export const getMyBookings = async (req: Request, res: Response): Promise<void> 
   res.status(200).json({
     success: true,
     data: bookings,
+  });
+};
+
+/**
+ * Handles cancelling an existing booking owned by the authenticated user.
+ */
+export const cancel = async (req: Request, res: Response): Promise<void> => {
+  if (!req.user) {
+    throw new AppError(401, "Authentication required");
+  }
+
+  const bookingId = typeof req.params.id === "string" ? req.params.id : "";
+  const updatedBooking = await cancelBooking(req.user.userId, bookingId);
+
+  res.status(200).json({
+    success: true,
+    data: updatedBooking,
   });
 };
