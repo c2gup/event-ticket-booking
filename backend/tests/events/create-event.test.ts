@@ -55,4 +55,41 @@ describe("POST /api/events", () => {
     expect(savedEvent?.name).toBe(payload.name);
     expect(savedEvent?.availableSeats).toBe(payload.totalSeats);
   });
+
+  it("should return 403 when a normal user tries to create an event", async () => {
+    const hashedPassword = await bcrypt.hash("UserPassword123!", 10);
+    const normalUser = await User.create({
+      name: "Normal User",
+      email: "user@example.com",
+      password: hashedPassword,
+      role: "user",
+    });
+
+    const token = jwt.sign(
+      { userId: normalUser._id.toString(), role: normalUser.role },
+      getJwtSecret(),
+      { expiresIn: "7d" }
+    );
+
+    const payload = {
+      eventCode: "EVT-102",
+      name: "Unauthorized Event",
+      venue: "Small Hall",
+      category: "conference",
+      date: "2027-07-10T10:00:00.000Z",
+      ticketPrice: 25,
+      totalSeats: 100,
+    };
+
+    const res = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send(payload);
+
+    expect(res.status).toBe(403);
+    expect(res.body.success).toBe(false);
+
+    const eventCount = await Event.countDocuments();
+    expect(eventCount).toBe(0);
+  });
 });
