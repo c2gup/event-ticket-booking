@@ -1,0 +1,67 @@
+import { describe, it, expect } from "@jest/globals";
+import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
+import request from "supertest";
+import app from "../../src/app.js";
+import { Booking } from "../../src/models/booking.model.js";
+import { Event } from "../../src/models/event.model.js";
+import { User } from "../../src/models/user.model.js";
+import { getJwtSecret } from "../../src/services/auth.service.js";
+
+describe("POST /api/events/:id/book", () => {
+  it("should allow an authenticated user to book event tickets", async () => {
+    const hashedPassword = await bcrypt.hash("UserPassword123!", 10);
+    const user = await User.create({
+      name: "Normal User",
+      email: "booker@example.com",
+      password: hashedPassword,
+      role: "user",
+    });
+
+    const token = jwt.sign(
+      { userId: user._id.toString(), role: user.role },
+      getJwtSecret(),
+      { expiresIn: "7d" }
+    );
+
+    const upcomingEvent = await Event.create({
+      eventCode: "BOOK-101",
+      name: "Live Symphony",
+      venue: "Grand Hall",
+      category: "concert",
+      date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      ticketPrice: 500,
+      totalSeats: 10,
+      availableSeats: 10,
+    });
+
+    const res = await request(app)
+      .post(`/api/events/${upcomingEvent._id.toString()}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ tickets: 2 });
+
+    expect(res.status).toBe(201);
+    expect(res.body.success).toBe(true);
+    expect(res.body.data).toMatchObject({
+      user: user._id.toString(),
+      event: upcomingEvent._id.toString(),
+      tickets: 2,
+      totalPrice: 1000,
+      status: "confirmed",
+    });
+
+    const savedBooking = await Booking.findOne({
+      user: user._id,
+      event: upcomingEvent._id,
+    });
+    expect(savedBooking).not.toBeNull();
+    expect(savedBooking?.user.toString()).toBe(user._id.toString());
+    expect(savedBooking?.event.toString()).toBe(upcomingEvent._id.toString());
+    expect(savedBooking?.tickets).toBe(2);
+    expect(savedBooking?.totalPrice).toBe(1000);
+    expect(savedBooking?.status).toBe("confirmed");
+
+    const updatedEvent = await Event.findById(upcomingEvent._id);
+    expect(updatedEvent?.availableSeats).toBe(8);
+  });
+});
