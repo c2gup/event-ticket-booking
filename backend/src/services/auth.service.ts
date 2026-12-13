@@ -4,7 +4,7 @@ import { User } from "../models/user.model.js";
 import { AppError } from "../utils/app-error.js";
 import type { LoginInput, RegisterInput } from "../validators/auth.validator.js";
 
-const SALT_ROUNDS = 10;
+export const SALT_ROUNDS = 10;
 const JWT_EXPIRES_IN = "7d";
 
 export const getJwtSecret = (): string => {
