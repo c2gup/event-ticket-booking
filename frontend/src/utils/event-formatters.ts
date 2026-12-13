@@ -129,6 +129,36 @@ export const toDateTimeLocalValue = (isoDate: string): string => {
   return `${year}-${month}-${day}T${hours}:${minutes}`;
 };
 
+export const toLocalDatePart = (isoDate: string): string => {
+  const value = toDateTimeLocalValue(isoDate);
+  return value ? value.split('T')[0] ?? '' : '';
+};
+
+export const toLocalTimePart = (isoDate: string): string => {
+  const value = toDateTimeLocalValue(isoDate);
+  return value ? value.split('T')[1] ?? '' : '';
+};
+
+export const getDefaultFutureDatePart = (): string => {
+  const tomorrow = new Date();
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return toLocalDatePart(tomorrow.toISOString());
+};
+
+export const combineLocalDateAndTimeToIso = (
+  datePart: string,
+  timePart: string
+): string | null => {
+  if (!datePart || !timePart) {
+    return null;
+  }
+  const parsed = new Date(`${datePart}T${timePart}`);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+  return parsed.toISOString();
+};
+
 export const toIsoDateString = (localValue: string): string => {
   const parsed = new Date(localValue);
   if (Number.isNaN(parsed.getTime())) {

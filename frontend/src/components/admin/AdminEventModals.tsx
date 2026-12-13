@@ -8,15 +8,17 @@ import {
 } from '../../api/events.api';
 import type { EventCategory, EventItem } from '../../types';
 import {
+  combineLocalDateAndTimeToIso,
   EVENT_CATEGORIES,
   EVENT_CATEGORY_META,
   formatEventDate,
   formatTicketPrice,
-  toDateTimeLocalValue,
-  toIsoDateString,
+  toLocalDatePart,
+  toLocalTimePart,
 } from '../../utils/event-formatters';
 import { FormAlert } from '../common/FormAlert';
 import { ModalDialog } from '../common/ModalDialog';
+import { EventDateTimeFields } from './EventDateTimeFields';
 
 export function EventDetailsModal({
   event,
@@ -284,7 +286,8 @@ function EditEventBody({
 
   const [name, setName] = useState(event.name);
   const [category, setCategory] = useState<EventCategory>(event.category);
-  const [date, setDate] = useState(() => toDateTimeLocalValue(event.date));
+  const [datePart, setDatePart] = useState(() => toLocalDatePart(event.date));
+  const [timePart, setTimePart] = useState(() => toLocalTimePart(event.date));
   const [venue, setVenue] = useState(event.venue);
   const [ticketPrice, setTicketPrice] = useState(String(event.ticketPrice));
   const [totalSeats, setTotalSeats] = useState(String(event.totalSeats));
@@ -298,9 +301,10 @@ function EditEventBody({
     const trimmedVenue = venue.trim();
     const price = Number(ticketPrice);
     const seats = Number(totalSeats);
+    const isoDate = combineLocalDateAndTimeToIso(datePart, timePart);
 
-    if (!trimmedName || !trimmedVenue || !date) {
-      setErrorMessage('Name, venue, and date are required.');
+    if (!trimmedName || !trimmedVenue || !isoDate) {
+      setErrorMessage('Name, venue, date, and time are required.');
       return;
     }
     if (Number.isNaN(price) || price < 0) {
@@ -320,7 +324,7 @@ function EditEventBody({
       const updated = await updateEvent(event._id, {
         name: trimmedName,
         category,
-        date: toIsoDateString(date),
+        date: isoDate,
         venue: trimmedVenue,
         ticketPrice: price,
         totalSeats: seats,
@@ -422,25 +426,17 @@ function EditEventBody({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1">
-          <label
-            htmlFor="edit-date"
-            className="text-xs font-semibold text-light-on-surface"
-          >
-            Date &amp; time
-          </label>
-          <input
-            id="edit-date"
-            type="datetime-local"
-            required
-            disabled={isSubmitting}
-            value={date}
-            onChange={(e) => setDate(e.target.value)}
-            className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface focus:border-light-primary focus:outline-none"
-          />
-        </div>
+      <EventDateTimeFields
+        dateId="edit-date"
+        timeId="edit-time"
+        dateValue={datePart}
+        timeValue={timePart}
+        onDateChange={setDatePart}
+        onTimeChange={setTimePart}
+        disabled={isSubmitting}
+      />
 
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1">
           <label
             htmlFor="edit-total-seats"
@@ -460,24 +456,24 @@ function EditEventBody({
             className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface tabular-nums focus:border-light-primary focus:outline-none"
           />
         </div>
-      </div>
 
-      <div className="flex flex-col gap-1">
-        <label
-          htmlFor="edit-venue"
-          className="text-xs font-semibold text-light-on-surface"
-        >
-          Venue &amp; city
-        </label>
-        <input
-          id="edit-venue"
-          type="text"
-          required
-          disabled={isSubmitting}
-          value={venue}
-          onChange={(e) => setVenue(e.target.value)}
-          className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface focus:border-light-primary focus:outline-none"
-        />
+        <div className="flex flex-col gap-1">
+          <label
+            htmlFor="edit-venue"
+            className="text-xs font-semibold text-light-on-surface"
+          >
+            Venue &amp; city
+          </label>
+          <input
+            id="edit-venue"
+            type="text"
+            required
+            disabled={isSubmitting}
+            value={venue}
+            onChange={(e) => setVenue(e.target.value)}
+            className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2 text-sm text-light-on-surface focus:border-light-primary focus:outline-none"
+          />
+        </div>
       </div>
 
       <footer className="flex items-center justify-end gap-2 border-t border-light-outline-variant pt-4">
@@ -521,6 +517,7 @@ export function EditEventModal({
       onClose={onClose}
       labelledBy="edit-modal-title"
       preventClose={isSubmitting}
+      closeOnBackdrop={false}
       maxWidthClass="max-w-lg"
     >
       {event && (

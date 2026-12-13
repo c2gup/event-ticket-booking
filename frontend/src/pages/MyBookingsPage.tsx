@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertCircle,
-  ArrowLeft,
   CheckCircle2,
-  LogIn,
   Ticket,
   X,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { parseApiError } from '../api/api-error';
 import { getMyBookings } from '../api/bookings.api';
 import { getUpcomingEvents } from '../api/events.api';
@@ -103,38 +101,7 @@ export function MyBookingsPage() {
   }, [isAuthenticated, user]);
 
   if (!isAuthenticated || !user) {
-    return (
-      <section className="flex flex-1 items-center justify-center bg-light-surface px-4 py-12 sm:px-6">
-        <div className="w-full max-w-md rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-6 text-center sm:p-8">
-          <div className="mx-auto inline-flex size-12 items-center justify-center rounded-full bg-light-primary/10 text-light-primary">
-            <Ticket className="size-6" aria-hidden="true" />
-          </div>
-          <h1 className="mt-4 font-headline text-2xl font-semibold text-light-on-surface">
-            Sign In to View Your Bookings
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-light-on-surface-variant">
-            Sign in with your Encore account to access your digital ticket
-            passes, manage reservations, or cancel upcoming bookings.
-          </p>
-          <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-            <Link
-              to="/"
-              className="inline-flex items-center gap-1.5 rounded-full border border-light-outline-variant px-4 py-2 text-sm font-semibold text-light-on-surface hover:bg-light-surface-container-low"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-              <span>Browse Events</span>
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center gap-2 rounded-full bg-light-primary px-5 py-2 text-sm font-semibold text-light-on-primary hover:bg-light-primary-container"
-            >
-              <LogIn className="size-4" aria-hidden="true" />
-              <span>Sign In</span>
-            </Link>
-          </div>
-        </div>
-      </section>
-    );
+    return <Navigate to="/login" replace />;
   }
 
   const filteredBookings = bookings.filter(

@@ -4,7 +4,7 @@ import { useAuth } from '../../hooks/useAuth';
 
 export function Footer() {
   const currentYear = new Date().getFullYear();
-  const { user } = useAuth();
+  const { user, isAuthenticated } = useAuth();
 
   return (
     <footer className="mt-auto border-t border-light-outline-variant bg-light-surface-container-low">
@@ -26,12 +26,14 @@ export function Footer() {
           >
             Upcoming Events
           </Link>
-          <Link
-            to="/my-bookings"
-            className="text-xs font-medium text-light-on-surface-variant transition-colors hover:text-light-on-surface"
-          >
-            My Bookings
-          </Link>
+          {isAuthenticated && (
+            <Link
+              to="/my-bookings"
+              className="text-xs font-medium text-light-on-surface-variant transition-colors hover:text-light-on-surface"
+            >
+              My Bookings
+            </Link>
+          )}
           {user?.role === 'admin' && (
             <Link
               to="/admin"

@@ -5,6 +5,7 @@ interface ModalDialogProps {
   onClose: () => void;
   labelledBy: string;
   preventClose?: boolean;
+  closeOnBackdrop?: boolean;
   maxWidthClass?: string;
   children: ReactNode;
 }
@@ -14,6 +15,7 @@ export function ModalDialog({
   onClose,
   labelledBy,
   preventClose = false,
+  closeOnBackdrop = true,
   maxWidthClass = 'max-w-lg',
   children,
 }: ModalDialogProps) {
@@ -34,7 +36,13 @@ export function ModalDialog({
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    if (!dialog || 'closedBy' in HTMLDialogElement.prototype) return;
+    if (
+      !dialog ||
+      !closeOnBackdrop ||
+      'closedBy' in HTMLDialogElement.prototype
+    ) {
+      return;
+    }
 
     let pressedOutside = false;
     const isOutside = (e: PointerEvent) => {
@@ -62,7 +70,13 @@ export function ModalDialog({
       dialog.removeEventListener('pointerdown', handlePointerDown);
       dialog.removeEventListener('pointerup', handlePointerUp);
     };
-  }, [preventClose]);
+  }, [closeOnBackdrop, preventClose]);
+
+  const closedByValue = preventClose
+    ? 'none'
+    : closeOnBackdrop
+      ? 'any'
+      : 'closerequest';
 
   return (
     <dialog
@@ -74,10 +88,7 @@ export function ModalDialog({
       onClose={() => {
         if (!preventClose) onClose();
       }}
-      {...({ closedby: preventClose ? 'none' : 'any' } as Record<
-        string,
-        string
-      >)}
+      {...({ closedby: closedByValue } as Record<string, string>)}
       className={`m-auto w-[min(92dvw,100%)] ${maxWidthClass} rounded-xl border border-light-outline-variant bg-light-surface-container-lowest p-0 text-light-on-surface shadow-2xl`}
     >
       {children}

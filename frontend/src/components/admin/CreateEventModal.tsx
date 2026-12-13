@@ -4,11 +4,13 @@ import { parseApiError } from '../../api/api-error';
 import { createEvent } from '../../api/events.api';
 import type { EventCategory, EventItem } from '../../types';
 import {
+  combineLocalDateAndTimeToIso,
   EVENT_CATEGORIES,
-  toIsoDateString,
+  getDefaultFutureDatePart,
 } from '../../utils/event-formatters';
 import { FormAlert } from '../common/FormAlert';
 import { ModalDialog } from '../common/ModalDialog';
+import { EventDateTimeFields } from './EventDateTimeFields';
 
 interface CreateEventModalProps {
   open: boolean;
@@ -20,21 +22,23 @@ interface CreateFormState {
   eventCode: string;
   name: string;
   category: EventCategory;
-  date: string;
+  datePart: string;
+  timePart: string;
   venue: string;
   ticketPrice: string;
   totalSeats: string;
 }
 
-const INITIAL_CREATE_STATE: CreateFormState = {
+const createInitialState = (): CreateFormState => ({
   eventCode: '',
   name: '',
   category: 'concert',
-  date: '',
+  datePart: getDefaultFutureDatePart(),
+  timePart: '19:00',
   venue: '',
   ticketPrice: '',
   totalSeats: '',
-};
+});
 
 function CreateEventModalBody({
   isSubmitting,
@@ -47,7 +51,7 @@ function CreateEventModalBody({
   onClose: () => void;
   onCreated: (createdEvent: EventItem) => void;
 }) {
-  const [form, setForm] = useState<CreateFormState>(INITIAL_CREATE_STATE);
+  const [form, setForm] = useState<CreateFormState>(() => createInitialState());
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
@@ -59,9 +63,15 @@ function CreateEventModalBody({
     const trimmedVenue = form.venue.trim();
     const price = Number(form.ticketPrice);
     const seats = Number(form.totalSeats);
+    const isoDate = combineLocalDateAndTimeToIso(form.datePart, form.timePart);
 
-    if (!trimmedCode || !trimmedName || !trimmedVenue || !form.date) {
-      setErrorMessage('Please fill in all required event fields.');
+    if (!trimmedCode || !trimmedName || !trimmedVenue || !isoDate) {
+      setErrorMessage('Please fill in all required event fields, date, and time.');
+      return;
+    }
+
+    if (new Date(isoDate).getTime() <= Date.now()) {
+      setErrorMessage('Please select a future date and time for the event.');
       return;
     }
 
@@ -83,7 +93,7 @@ function CreateEventModalBody({
         name: trimmedName,
         venue: trimmedVenue,
         category: form.category,
-        date: toIsoDateString(form.date),
+        date: isoDate,
         ticketPrice: price,
         totalSeats: seats,
       });
@@ -202,25 +212,19 @@ function CreateEventModalBody({
           </div>
         </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label
-            htmlFor="create-date"
-            className="text-xs font-semibold text-light-on-surface"
-          >
-            Date &amp; time
-          </label>
-          <input
-            id="create-date"
-            type="datetime-local"
-            required
-            disabled={isSubmitting}
-            value={form.date}
-            onChange={(e) =>
-              setForm((prev) => ({ ...prev, date: e.target.value }))
-            }
-            className="w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2.5 text-sm text-light-on-surface focus:border-light-primary focus:outline-none"
-          />
-        </div>
+        <EventDateTimeFields
+          dateId="create-date"
+          timeId="create-time"
+          dateValue={form.datePart}
+          timeValue={form.timePart}
+          onDateChange={(datePart) =>
+            setForm((prev) => ({ ...prev, datePart }))
+          }
+          onTimeChange={(timePart) =>
+            setForm((prev) => ({ ...prev, timePart }))
+          }
+          disabled={isSubmitting}
+        />
 
         <div className="flex flex-col gap-1.5">
           <label
@@ -336,6 +340,7 @@ export function CreateEventModal({
       onClose={onClose}
       labelledBy="create-event-modal-title"
       preventClose={isSubmitting}
+      closeOnBackdrop={false}
       maxWidthClass="max-w-lg"
     >
       {open && (

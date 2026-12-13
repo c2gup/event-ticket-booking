@@ -55,12 +55,14 @@ export function Navbar() {
               >
                 Events
               </NavLink>
-              <NavLink
-                to="/my-bookings"
-                className="nav-link border-b-2 border-transparent py-1.5 text-sm font-semibold text-light-on-surface-variant transition-colors hover:text-light-on-surface"
-              >
-                My Bookings
-              </NavLink>
+              {isAuthenticated && (
+                <NavLink
+                  to="/my-bookings"
+                  className="nav-link border-b-2 border-transparent py-1.5 text-sm font-semibold text-light-on-surface-variant transition-colors hover:text-light-on-surface"
+                >
+                  My Bookings
+                </NavLink>
+              )}
               {user?.role === 'admin' && (
                 <NavLink
                   to="/admin"
@@ -143,13 +145,15 @@ export function Navbar() {
             >
               Events
             </NavLink>
-            <NavLink
-              to="/my-bookings"
-              onClick={closeMenu}
-              className="nav-link rounded-lg border border-transparent px-3 py-2 text-sm font-semibold text-light-on-surface-variant hover:bg-light-surface-container-low"
-            >
-              My Bookings
-            </NavLink>
+            {isAuthenticated && (
+              <NavLink
+                to="/my-bookings"
+                onClick={closeMenu}
+                className="nav-link rounded-lg border border-transparent px-3 py-2 text-sm font-semibold text-light-on-surface-variant hover:bg-light-surface-container-low"
+              >
+                My Bookings
+              </NavLink>
+            )}
             {user?.role === 'admin' && (
               <NavLink
                 to="/admin"
