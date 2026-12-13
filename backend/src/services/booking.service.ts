@@ -53,3 +53,12 @@ export const bookEventTickets = async (
     throw error;
   }
 };
+
+/**
+ * Retrieves all bookings (confirmed and cancelled) for a given user, newest first, with event details populated.
+ */
+export const getUserBookings = async (userId: string) => {
+  return Booking.find({ user: userId })
+    .populate("event", "eventCode name venue category date ticketPrice")
+    .sort({ bookedAt: -1 });
+};

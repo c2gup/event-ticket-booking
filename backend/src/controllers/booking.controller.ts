@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { bookEventTickets } from "../services/booking.service.js";
+import { bookEventTickets, getUserBookings } from "../services/booking.service.js";
 import { AppError } from "../utils/app-error.js";
 import type { BookEventInput } from "../validators/booking.validator.js";
 
@@ -20,5 +20,21 @@ export const book = async (req: Request, res: Response): Promise<void> => {
     success: true,
     message: "Booking confirmed",
     data: booking,
+  });
+};
+
+/**
+ * Handles retrieving all bookings belonging to the authenticated user.
+ */
+export const getMyBookings = async (req: Request, res: Response): Promise<void> => {
+  if (!req.user) {
+    throw new AppError(401, "Authentication required");
+  }
+
+  const bookings = await getUserBookings(req.user.userId);
+
+  res.status(200).json({
+    success: true,
+    data: bookings,
   });
 };
