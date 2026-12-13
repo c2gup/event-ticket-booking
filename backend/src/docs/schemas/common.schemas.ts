@@ -31,5 +31,17 @@
  *           type: array
  *           items:
  *             type: object
+ *     ErrorResponse:
+ *       type: object
+ *       required:
+ *         - success
+ *         - message
+ *       properties:
+ *         success:
+ *           type: boolean
+ *           example: false
+ *         message:
+ *           type: string
+ *           example: Error message
  */
 export {};
