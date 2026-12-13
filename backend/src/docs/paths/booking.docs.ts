@@ -96,5 +96,81 @@
  *             example:
  *               success: false
  *               message: Authentication token is required
+ * /api/bookings/{id}/cancel:
+ *   post:
+ *     summary: Cancel a confirmed booking
+ *     description: Atomically cancels a confirmed booking owned by the authenticated user before the associated event starts and restores the booked tickets to the event's availableSeats.
+ *     tags:
+ *       - Bookings
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: MongoDB ObjectId of the booking to cancel.
+ *         example: 675b9e8f1c2d3e4f5a6b7ca0
+ *     responses:
+ *       200:
+ *         description: Booking cancelled successfully
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/BookingResponse"
+ *       400:
+ *         description: Invalid booking ID or associated event has already started
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ErrorResponse"
+ *             examples:
+ *               invalidBookingId:
+ *                 summary: Invalid MongoDB booking ID
+ *                 value:
+ *                   success: false
+ *                   message: Invalid booking ID
+ *               eventAlreadyStarted:
+ *                 summary: Event has already started
+ *                 value:
+ *                   success: false
+ *                   message: Cannot cancel booking for an event that has already started
+ *       401:
+ *         description: Authentication required or token invalid/expired
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ErrorResponse"
+ *             example:
+ *               success: false
+ *               message: Authentication token is required
+ *       403:
+ *         description: Forbidden — user does not own this booking
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ErrorResponse"
+ *             example:
+ *               success: false
+ *               message: "Forbidden: you do not own this booking"
+ *       404:
+ *         description: Booking or associated event not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ErrorResponse"
+ *             example:
+ *               success: false
+ *               message: Booking not found
+ *       409:
+ *         description: Booking is already cancelled
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ErrorResponse"
+ *             example:
+ *               success: false
+ *               message: Booking is already cancelled
  */
 export {};

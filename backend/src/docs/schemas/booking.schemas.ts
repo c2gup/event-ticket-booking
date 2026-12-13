@@ -129,5 +129,16 @@
  *           type: array
  *           items:
  *             $ref: "#/components/schemas/BookingWithEvent"
+ *     BookingResponse:
+ *       type: object
+ *       required:
+ *         - success
+ *         - data
+ *       properties:
+ *         success:
+ *           type: boolean
+ *           example: true
+ *         data:
+ *           $ref: "#/components/schemas/Booking"
  */
 export {};
