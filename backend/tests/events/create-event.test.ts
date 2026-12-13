@@ -92,4 +92,50 @@ describe("POST /api/events", () => {
     const eventCount = await Event.countDocuments();
     expect(eventCount).toBe(0);
   });
+
+  it("should return 409 when an event with the same eventCode already exists", async () => {
+    const hashedPassword = await bcrypt.hash("AdminPassword123!", 10);
+    const adminUser = await User.create({
+      name: "Admin User",
+      email: "admin-dup@example.com",
+      password: hashedPassword,
+      role: "admin",
+    });
+
+    const token = jwt.sign(
+      { userId: adminUser._id.toString(), role: adminUser.role },
+      getJwtSecret(),
+      { expiresIn: "7d" }
+    );
+
+    await Event.create({
+      eventCode: "TECH2026",
+      name: "Tech Conference 2026",
+      venue: "Convention Center",
+      category: "conference",
+      date: new Date("2026-11-10T09:00:00.000Z"),
+      ticketPrice: 120,
+      totalSeats: 300,
+      availableSeats: 300,
+    });
+
+    const res = await request(app)
+      .post("/api/events")
+      .set("Authorization", `Bearer ${token}`)
+      .send({
+        eventCode: "TECH2026",
+        name: "Duplicate Tech Event",
+        venue: "Other Venue",
+        category: "conference",
+        date: "2026-12-01T10:00:00.000Z",
+        ticketPrice: 99,
+        totalSeats: 150,
+      });
+
+    expect(res.status).toBe(409);
+    expect(res.body.success).toBe(false);
+
+    const events = await Event.find({ eventCode: "TECH2026" });
+    expect(events).toHaveLength(1);
+  });
 });
