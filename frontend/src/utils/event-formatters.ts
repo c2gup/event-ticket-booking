@@ -112,3 +112,27 @@ export const getUpcomingWeekendRange = (): {
     endDate: end.toISOString(),
   };
 };
+
+export const toDateTimeLocalValue = (isoDate: string): string => {
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) {
+    return '';
+  }
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+  const year = date.getFullYear();
+  const month = pad(date.getMonth() + 1);
+  const day = pad(date.getDate());
+  const hours = pad(date.getHours());
+  const minutes = pad(date.getMinutes());
+
+  return `${year}-${month}-${day}T${hours}:${minutes}`;
+};
+
+export const toIsoDateString = (localValue: string): string => {
+  const parsed = new Date(localValue);
+  if (Number.isNaN(parsed.getTime())) {
+    return localValue;
+  }
+  return parsed.toISOString();
+};

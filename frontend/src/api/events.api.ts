@@ -1,8 +1,12 @@
 import api from './axios';
 import type {
+  AddSeatsRequest,
+  ApiMessageResponse,
   ApiSuccessResponse,
+  CreateEventRequest,
   EventItem,
   SearchEventsQuery,
+  UpdateEventRequest,
 } from '../types';
 
 export const getUpcomingEvents = async (): Promise<EventItem[]> => {
@@ -30,6 +34,45 @@ export const searchUpcomingEvents = async (
   const response = await api.get<ApiSuccessResponse<EventItem[]>>(
     '/events/search',
     { params }
+  );
+  return response.data.data;
+};
+
+export const createEvent = async (
+  payload: CreateEventRequest
+): Promise<EventItem> => {
+  const response = await api.post<ApiSuccessResponse<EventItem>>(
+    '/events',
+    payload
+  );
+  return response.data.data;
+};
+
+export const updateEvent = async (
+  eventId: string,
+  payload: UpdateEventRequest
+): Promise<EventItem> => {
+  const response = await api.put<ApiSuccessResponse<EventItem>>(
+    `/events/${eventId}`,
+    payload
+  );
+  return response.data.data;
+};
+
+export const deleteEvent = async (
+  eventId: string
+): Promise<ApiMessageResponse> => {
+  const response = await api.delete<ApiMessageResponse>(`/events/${eventId}`);
+  return response.data;
+};
+
+export const addEventSeats = async (
+  eventId: string,
+  payload: AddSeatsRequest
+): Promise<EventItem> => {
+  const response = await api.post<ApiSuccessResponse<EventItem>>(
+    `/events/${eventId}/add-seats`,
+    payload
   );
   return response.data.data;
 };
