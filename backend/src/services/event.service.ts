@@ -1,6 +1,7 @@
+import mongoose from "mongoose";
 import { Event } from "../models/event.model.js";
 import { AppError } from "../utils/app-error.js";
-import type { CreateEventInput } from "../validators/event.validator.js";
+import type { CreateEventInput, UpdateEventInput } from "../validators/event.validator.js";
 
 const isDuplicateKeyError = (error: unknown): boolean => {
   return (
@@ -58,4 +59,35 @@ export const searchUpcomingEventsByName = async (name: string) => {
     : { date: { $gt: new Date() } };
 
   return Event.find(filter).sort({ date: 1 });
+};
+
+/**
+ * Updates supported fields of an existing event while preserving seat consistency.
+ */
+export const updateEvent = async (eventId: string, input: UpdateEventInput) => {
+  if (!mongoose.isValidObjectId(eventId)) {
+    throw new AppError(400, "Invalid event ID");
+  }
+
+  const event = await Event.findById(eventId);
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+
+  if (input.totalSeats !== undefined) {
+    const bookedSeats = event.totalSeats - event.availableSeats;
+    if (input.totalSeats < bookedSeats) {
+      throw new AppError(400, "Total seats cannot be less than already booked seats");
+    }
+    event.totalSeats = input.totalSeats;
+    event.availableSeats = input.totalSeats - bookedSeats;
+  }
+
+  if (input.name !== undefined) event.name = input.name;
+  if (input.venue !== undefined) event.venue = input.venue;
+  if (input.category !== undefined) event.category = input.category;
+  if (input.date !== undefined) event.date = input.date;
+  if (input.ticketPrice !== undefined) event.ticketPrice = input.ticketPrice;
+
+  return event.save();
 };

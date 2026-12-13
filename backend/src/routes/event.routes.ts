@@ -1,8 +1,8 @@
 import { Router } from "express";
-import { create, list, search } from "../controllers/event.controller.js";
+import { create, list, search, update } from "../controllers/event.controller.js";
 import { authenticate, authorizeRoles } from "../middlewares/auth.middleware.js";
 import { validateBody } from "../middlewares/validate.middleware.js";
-import { createEventSchema } from "../validators/event.validator.js";
+import { createEventSchema, updateEventSchema } from "../validators/event.validator.js";
 
 const router = Router();
 
@@ -15,6 +15,14 @@ router.post(
   authorizeRoles("admin"),
   validateBody(createEventSchema),
   create
+);
+
+router.put(
+  "/:id",
+  authenticate,
+  authorizeRoles("admin"),
+  validateBody(updateEventSchema),
+  update
 );
 
 export default router;

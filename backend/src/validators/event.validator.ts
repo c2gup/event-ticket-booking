@@ -14,3 +14,7 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+export const updateEventSchema = createEventSchema.omit({ eventCode: true }).partial();
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;

@@ -3,8 +3,9 @@ import {
   createEvent,
   getUpcomingEvents,
   searchUpcomingEventsByName,
+  updateEvent,
 } from "../services/event.service.js";
-import type { CreateEventInput } from "../validators/event.validator.js";
+import type { CreateEventInput, UpdateEventInput } from "../validators/event.validator.js";
 
 /**
  * Handles event creation requests.
@@ -41,5 +42,18 @@ export const search = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json({
     success: true,
     data: events,
+  });
+};
+
+/**
+ * Handles updating an existing event by ID.
+ */
+export const update = async (req: Request, res: Response): Promise<void> => {
+  const eventId = typeof req.params.id === "string" ? req.params.id : "";
+  const updatedEvent = await updateEvent(eventId, req.body as UpdateEventInput);
+
+  res.status(200).json({
+    success: true,
+    data: updatedEvent,
   });
 };
