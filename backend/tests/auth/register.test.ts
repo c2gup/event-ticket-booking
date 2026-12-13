@@ -80,4 +80,24 @@ describe("POST /api/auth/register", () => {
     const isValidHash = await bcrypt.compare(plainPassword, savedUser!.password);
     expect(isValidHash).toBe(true);
   });
+
+  it("should never expose the password in the registration response", async () => {
+    const plainPassword = "HiddenPassword123!";
+    const payload = {
+      name: "Bob Johnson",
+      email: "bob@example.com",
+      password: plainPassword,
+    };
+
+    const res = await request(app).post("/api/auth/register").send(payload);
+    expect(res.status).toBe(201);
+
+    const savedUser = await User.findOne({ email: payload.email }).select("+password");
+    expect(savedUser).not.toBeNull();
+
+    expect(res.body.data.user).not.toHaveProperty("password");
+    const serializedBody = JSON.stringify(res.body);
+    expect(serializedBody).not.toContain(plainPassword);
+    expect(serializedBody).not.toContain(savedUser!.password);
+  });
 });
