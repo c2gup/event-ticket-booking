@@ -1,6 +1,7 @@
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { User } from "../models/user.model.js";
+import { AppError } from "../utils/app-error.js";
 import type { RegisterInput } from "../validators/auth.validator.js";
 
 const SALT_ROUNDS = 10;
@@ -47,17 +48,34 @@ const toAuthUserDTO = (user: {
   role: user.role,
 });
 
+const isDuplicateKeyError = (error: unknown): boolean => {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === 11000
+  );
+};
+
 /**
  * Registers a new user, hashes their password, and issues a JWT token.
  */
 export const registerUser = async (input: RegisterInput): Promise<AuthResult> => {
   const hashedPassword = await bcrypt.hash(input.password, SALT_ROUNDS);
 
-  const createdUser = await User.create({
-    name: input.name,
-    email: input.email,
-    password: hashedPassword,
-  });
+  let createdUser;
+  try {
+    createdUser = await User.create({
+      name: input.name,
+      email: input.email,
+      password: hashedPassword,
+    });
+  } catch (error) {
+    if (isDuplicateKeyError(error)) {
+      throw new AppError(409, "Email already registered");
+    }
+    throw error;
+  }
 
   const user = toAuthUserDTO(createdUser);
   const token = signAuthToken(user.id, user.role);
