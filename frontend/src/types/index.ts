@@ -3,6 +3,7 @@ export type {
   ApiMessageResponse,
   ApiSuccessResponse,
   HealthResponse,
+  ValidationIssue,
 } from './api.types';
 export type {
   AuthData,

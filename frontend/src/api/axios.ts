@@ -1,6 +1,7 @@
 import axios, { type InternalAxiosRequestConfig } from 'axios';
 
 export const AUTH_TOKEN_KEY = 'token';
+export const AUTH_USER_KEY = 'auth_user';
 const DEFAULT_API_BASE_URL = 'http://localhost:5000/api';
 
 const rawBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim();
@@ -17,12 +18,14 @@ const api = axios.create({
   },
 });
 
-const getStoredToken = (): string | null => {
+export const getStoredToken = (): string | null => {
   if (typeof window === 'undefined') {
     return null;
   }
   try {
-    const token = window.localStorage.getItem(AUTH_TOKEN_KEY);
+    const token =
+      window.localStorage.getItem(AUTH_TOKEN_KEY) ??
+      window.sessionStorage.getItem(AUTH_TOKEN_KEY);
     return token && token.trim().length > 0 ? token.trim() : null;
   } catch {
     return null;
