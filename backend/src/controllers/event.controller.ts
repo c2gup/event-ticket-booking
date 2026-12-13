@@ -1,5 +1,9 @@
 import type { Request, Response } from "express";
-import { createEvent, getUpcomingEvents } from "../services/event.service.js";
+import {
+  createEvent,
+  getUpcomingEvents,
+  searchUpcomingEventsByName,
+} from "../services/event.service.js";
 import type { CreateEventInput } from "../validators/event.validator.js";
 
 /**
@@ -20,6 +24,19 @@ export const create = async (req: Request, res: Response): Promise<void> => {
  */
 export const list = async (_req: Request, res: Response): Promise<void> => {
   const events = await getUpcomingEvents();
+
+  res.status(200).json({
+    success: true,
+    data: events,
+  });
+};
+
+/**
+ * Handles searching upcoming events by name query parameter.
+ */
+export const search = async (req: Request, res: Response): Promise<void> => {
+  const nameQuery = typeof req.query.name === "string" ? req.query.name : "";
+  const events = await searchUpcomingEventsByName(nameQuery);
 
   res.status(200).json({
     success: true,

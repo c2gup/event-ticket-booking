@@ -40,3 +40,22 @@ export const createEvent = async (input: CreateEventInput) => {
 export const getUpcomingEvents = async () => {
   return Event.find({ date: { $gt: new Date() } }).sort({ date: 1 });
 };
+
+const escapeRegex = (value: string): string => {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+};
+
+/**
+ * Searches upcoming events by case-insensitive partial name match, ordered by date ascending.
+ */
+export const searchUpcomingEventsByName = async (name: string) => {
+  const trimmedName = name.trim();
+  const filter = trimmedName
+    ? {
+        date: { $gt: new Date() },
+        name: { $regex: escapeRegex(trimmedName), $options: "i" },
+      }
+    : { date: { $gt: new Date() } };
+
+  return Event.find(filter).sort({ date: 1 });
+};
