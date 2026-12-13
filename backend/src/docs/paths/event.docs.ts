@@ -68,8 +68,8 @@
  *               message: Event code already exists
  * /api/events/search:
  *   get:
- *     summary: Search upcoming events by name
- *     description: Searches upcoming events (date strictly in the future) by case-insensitive partial name match, ordered by date ascending.
+ *     summary: Search and filter upcoming events
+ *     description: Searches upcoming events (date strictly in the future) matching all supplied optional filters with AND semantics, ordered by date ascending.
  *     tags:
  *       - Events
  *     parameters:
@@ -78,8 +78,59 @@
  *         required: false
  *         schema:
  *           type: string
- *         description: Case-insensitive partial event name to search for.
+ *         description: Case-insensitive partial match against event name.
  *         example: Rock
+ *       - in: query
+ *         name: venue
+ *         required: false
+ *         schema:
+ *           type: string
+ *         description: Case-insensitive partial match against event venue.
+ *         example: City Arena
+ *       - in: query
+ *         name: category
+ *         required: false
+ *         schema:
+ *           type: string
+ *           enum:
+ *             - concert
+ *             - conference
+ *             - sports
+ *             - theatre
+ *         description: Exact match against allowed event category.
+ *         example: concert
+ *       - in: query
+ *         name: startDate
+ *         required: false
+ *         schema:
+ *           type: string
+ *           format: date-time
+ *         description: Inclusive lower date-time bound (events in the past are still excluded).
+ *         example: 2027-06-01T00:00:00.000Z
+ *       - in: query
+ *         name: endDate
+ *         required: false
+ *         schema:
+ *           type: string
+ *           format: date-time
+ *         description: Inclusive upper date-time bound compared against the parsed timestamp (date-only strings parse as 00:00:00.000Z UTC).
+ *         example: 2027-06-30T23:59:59.999Z
+ *       - in: query
+ *         name: minPrice
+ *         required: false
+ *         schema:
+ *           type: number
+ *           minimum: 0
+ *         description: Inclusive minimum ticket price.
+ *         example: 50
+ *       - in: query
+ *         name: maxPrice
+ *         required: false
+ *         schema:
+ *           type: number
+ *           minimum: 0
+ *         description: Inclusive maximum ticket price.
+ *         example: 150
  *     responses:
  *       200:
  *         description: Matching upcoming events retrieved successfully
@@ -87,6 +138,12 @@
  *           application/json:
  *             schema:
  *               $ref: "#/components/schemas/EventListResponse"
+ *       400:
+ *         description: Invalid query parameter(s) (e.g., invalid category, negative price, invalid date, startDate > endDate, or minPrice > maxPrice)
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ValidationErrorResponse"
  * /api/events/{id}:
  *   put:
  *     summary: Update an existing event
