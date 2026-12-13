@@ -1,0 +1,16 @@
+import { z } from "zod";
+
+export const createEventSchema = z.object({
+  eventCode: z.string().trim().min(1, "Event code is required").toUpperCase(),
+  name: z.string().trim().min(1, "Event name is required"),
+  venue: z.string().trim().min(1, "Venue is required"),
+  category: z.enum(["concert", "conference", "sports", "theatre"]),
+  date: z.coerce.date(),
+  ticketPrice: z.number().min(0, "Ticket price must be non-negative"),
+  totalSeats: z
+    .number()
+    .int("Total seats must be a whole number")
+    .min(0, "Total seats must be non-negative"),
+});
+
+export type CreateEventInput = z.infer<typeof createEventSchema>;

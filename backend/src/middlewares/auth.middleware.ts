@@ -1,4 +1,4 @@
-import type { NextFunction, Request, Response } from "express";
+import type { NextFunction, Request, RequestHandler, Response } from "express";
 import jwt from "jsonwebtoken";
 import type { JwtPayload } from "jsonwebtoken";
 import { getJwtSecret } from "../services/auth.service.js";
@@ -58,4 +58,21 @@ export const authenticate = (
     }
     throw new AppError(401, "Invalid or expired token");
   }
+};
+
+/**
+ * Restricts route access to users with one of the allowed roles.
+ */
+export const authorizeRoles = (
+  ...allowedRoles: AuthUserDTO["role"][]
+): RequestHandler => {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      throw new AppError(401, "Authentication required");
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      throw new AppError(403, "Forbidden: insufficient permissions");
+    }
+    next();
+  };
 };
