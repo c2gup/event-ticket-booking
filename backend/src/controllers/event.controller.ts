@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { createEvent } from "../services/event.service.js";
+import { createEvent, getUpcomingEvents } from "../services/event.service.js";
 import type { CreateEventInput } from "../validators/event.validator.js";
 
 /**
@@ -12,5 +12,17 @@ export const create = async (req: Request, res: Response): Promise<void> => {
     success: true,
     message: "Event created successfully",
     data: event,
+  });
+};
+
+/**
+ * Handles listing upcoming events.
+ */
+export const list = async (_req: Request, res: Response): Promise<void> => {
+  const events = await getUpcomingEvents();
+
+  res.status(200).json({
+    success: true,
+    data: events,
   });
 };

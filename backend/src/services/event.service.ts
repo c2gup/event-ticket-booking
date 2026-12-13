@@ -33,3 +33,10 @@ export const createEvent = async (input: CreateEventInput) => {
     throw error;
   }
 };
+
+/**
+ * Retrieves upcoming events with a date strictly in the future, ordered by date ascending.
+ */
+export const getUpcomingEvents = async () => {
+  return Event.find({ date: { $gt: new Date() } }).sort({ date: 1 });
+};
