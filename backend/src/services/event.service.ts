@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import { Booking } from "../models/booking.model.js";
 import { Event } from "../models/event.model.js";
 import { AppError } from "../utils/app-error.js";
 import type { CreateEventInput, UpdateEventInput } from "../validators/event.validator.js";
@@ -90,4 +91,28 @@ export const updateEvent = async (eventId: string, input: UpdateEventInput) => {
   if (input.ticketPrice !== undefined) event.ticketPrice = input.ticketPrice;
 
   return event.save();
+};
+
+/**
+ * Deletes an event by ID if it exists and has no confirmed bookings.
+ */
+export const deleteEvent = async (eventId: string): Promise<void> => {
+  if (!mongoose.isValidObjectId(eventId)) {
+    throw new AppError(400, "Invalid event ID");
+  }
+
+  const event = await Event.findById(eventId);
+  if (!event) {
+    throw new AppError(404, "Event not found");
+  }
+
+  const hasConfirmedBookings = await Booking.exists({
+    event: event._id,
+    status: "confirmed",
+  });
+  if (hasConfirmedBookings) {
+    throw new AppError(409, "Cannot delete event with confirmed bookings");
+  }
+
+  await event.deleteOne();
 };

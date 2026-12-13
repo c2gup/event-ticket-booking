@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import {
   createEvent,
+  deleteEvent,
   getUpcomingEvents,
   searchUpcomingEventsByName,
   updateEvent,
@@ -55,5 +56,18 @@ export const update = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json({
     success: true,
     data: updatedEvent,
+  });
+};
+
+/**
+ * Handles deleting an existing event by ID.
+ */
+export const remove = async (req: Request, res: Response): Promise<void> => {
+  const eventId = typeof req.params.id === "string" ? req.params.id : "";
+  await deleteEvent(eventId);
+
+  res.status(200).json({
+    success: true,
+    message: "Event deleted successfully",
   });
 };
