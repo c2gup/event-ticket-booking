@@ -32,4 +32,24 @@ describe("POST /api/auth/login", () => {
     });
     expect(res.body.data.user).not.toHaveProperty("password");
   });
+
+  it("should return 401 when login credentials are invalid", async () => {
+    const hashedPassword = await bcrypt.hash("CorrectPassword123!", 10);
+
+    const createdUser = await User.create({
+      name: "Jane Doe",
+      email: "jane@example.com",
+      password: hashedPassword,
+    });
+
+    const res = await request(app).post("/api/auth/login").send({
+      email: createdUser.email,
+      password: "WrongPassword123!",
+    });
+
+    expect(res.status).toBe(401);
+    expect(res.body.success).toBe(false);
+    expect(res.body.data).toBeUndefined();
+    expect(res.body.token).toBeUndefined();
+  });
 });
