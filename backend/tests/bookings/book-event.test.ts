@@ -106,4 +106,48 @@ describe("POST /api/events/:id/book", () => {
     const bookingCount = await Booking.countDocuments();
     expect(bookingCount).toBe(0);
   });
+
+  it("should reject booking when ticket count is less than 1", async () => {
+    const hashedPassword = await bcrypt.hash("UserPassword123!", 10);
+    const user = await User.create({
+      name: "Normal User",
+      email: "zero-tickets@example.com",
+      password: hashedPassword,
+      role: "user",
+    });
+
+    const token = jwt.sign(
+      { userId: user._id.toString(), role: user.role },
+      getJwtSecret(),
+      { expiresIn: "7d" }
+    );
+
+    const upcomingEvent = await Event.create({
+      eventCode: "BOOK-103",
+      name: "Theater Show",
+      venue: "Playhouse",
+      category: "theatre",
+      date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      ticketPrice: 300,
+      totalSeats: 10,
+      availableSeats: 10,
+    });
+
+    const res = await request(app)
+      .post(`/api/events/${upcomingEvent._id.toString()}/book`)
+      .set("Authorization", `Bearer ${token}`)
+      .send({ tickets: 0 });
+
+    expect(res.status).toBe(400);
+    expect(res.body.success).toBe(false);
+    expect(res.body.message).toBe("Validation failed");
+    expect(Array.isArray(res.body.errors)).toBe(true);
+    expect(res.body.errors.length).toBeGreaterThan(0);
+
+    const unchangedEvent = await Event.findById(upcomingEvent._id);
+    expect(unchangedEvent?.availableSeats).toBe(10);
+
+    const bookingCount = await Booking.countDocuments();
+    expect(bookingCount).toBe(0);
+  });
 });
