@@ -4,12 +4,13 @@ import {
   createEvent,
   deleteEvent,
   getUpcomingEvents,
-  searchUpcomingEventsByName,
+  searchUpcomingEvents,
   updateEvent,
 } from "../services/event.service.js";
 import type {
   AddSeatsInput,
   CreateEventInput,
+  SearchEventsQuery,
   UpdateEventInput,
 } from "../validators/event.validator.js";
 
@@ -39,11 +40,11 @@ export const list = async (_req: Request, res: Response): Promise<void> => {
 };
 
 /**
- * Handles searching upcoming events by name query parameter.
+ * Handles searching upcoming events by query filters.
  */
-export const search = async (req: Request, res: Response): Promise<void> => {
-  const nameQuery = typeof req.query.name === "string" ? req.query.name : "";
-  const events = await searchUpcomingEventsByName(nameQuery);
+export const search = async (_req: Request, res: Response): Promise<void> => {
+  const filters = (res.locals.query ?? {}) as SearchEventsQuery;
+  const events = await searchUpcomingEvents(filters);
 
   res.status(200).json({
     success: true,

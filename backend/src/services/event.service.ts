@@ -2,7 +2,11 @@ import mongoose from "mongoose";
 import { Booking } from "../models/booking.model.js";
 import { Event } from "../models/event.model.js";
 import { AppError } from "../utils/app-error.js";
-import type { CreateEventInput, UpdateEventInput } from "../validators/event.validator.js";
+import type {
+  CreateEventInput,
+  SearchEventsQuery,
+  UpdateEventInput,
+} from "../validators/event.validator.js";
 
 const isDuplicateKeyError = (error: unknown): boolean => {
   return (
@@ -48,18 +52,41 @@ const escapeRegex = (value: string): string => {
 };
 
 /**
- * Searches upcoming events by case-insensitive partial name match, ordered by date ascending.
+ * Searches upcoming events matching all supplied filters, ordered by date ascending.
  */
-export const searchUpcomingEventsByName = async (name: string) => {
-  const trimmedName = name.trim();
-  const filter = trimmedName
-    ? {
-        date: { $gt: new Date() },
-        name: { $regex: escapeRegex(trimmedName), $options: "i" },
-      }
-    : { date: { $gt: new Date() } };
+export const searchUpcomingEvents = async (filters: SearchEventsQuery) => {
+  const dateFilter: Record<string, Date> = { $gt: new Date() };
+  if (filters.startDate) {
+    dateFilter.$gte = filters.startDate;
+  }
+  if (filters.endDate) {
+    dateFilter.$lte = filters.endDate;
+  }
 
-  return Event.find(filter).sort({ date: 1 });
+  const query: Record<string, unknown> = { date: dateFilter };
+
+  if (filters.name) {
+    query.name = { $regex: escapeRegex(filters.name), $options: "i" };
+  }
+  if (filters.venue) {
+    query.venue = { $regex: escapeRegex(filters.venue), $options: "i" };
+  }
+  if (filters.category) {
+    query.category = filters.category;
+  }
+
+  const priceFilter: Record<string, number> = {};
+  if (filters.minPrice !== undefined) {
+    priceFilter.$gte = filters.minPrice;
+  }
+  if (filters.maxPrice !== undefined) {
+    priceFilter.$lte = filters.maxPrice;
+  }
+  if (Object.keys(priceFilter).length > 0) {
+    query.ticketPrice = priceFilter;
+  }
+
+  return Event.find(query).sort({ date: 1 });
 };
 
 /**

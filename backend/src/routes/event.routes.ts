@@ -9,18 +9,19 @@ import {
   update,
 } from "../controllers/event.controller.js";
 import { authenticate, authorizeRoles } from "../middlewares/auth.middleware.js";
-import { validateBody } from "../middlewares/validate.middleware.js";
+import { validateBody, validateQuery } from "../middlewares/validate.middleware.js";
 import { bookEventSchema } from "../validators/booking.validator.js";
 import {
   addSeatsSchema,
   createEventSchema,
+  searchEventsQuerySchema,
   updateEventSchema,
 } from "../validators/event.validator.js";
 
 const router = Router();
 
 router.get("/", list);
-router.get("/search", search);
+router.get("/search", validateQuery(searchEventsQuerySchema), search);
 
 router.post(
   "/",

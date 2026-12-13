@@ -27,3 +27,46 @@ export const addSeatsSchema = z.object({
 });
 
 export type AddSeatsInput = z.infer<typeof addSeatsSchema>;
+
+const emptyStringToUndefined = (value: unknown): unknown => {
+  return typeof value === "string" && value.trim() === "" ? undefined : value;
+};
+
+export const searchEventsQuerySchema = z
+  .object({
+    name: z.preprocess(emptyStringToUndefined, z.string().trim().optional()),
+    venue: z.preprocess(emptyStringToUndefined, z.string().trim().optional()),
+    category: z.preprocess(
+      emptyStringToUndefined,
+      z.enum(["concert", "conference", "sports", "theatre"]).optional()
+    ),
+    startDate: z.preprocess(emptyStringToUndefined, z.coerce.date().optional()),
+    endDate: z.preprocess(emptyStringToUndefined, z.coerce.date().optional()),
+    minPrice: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.number().min(0, "minPrice must be non-negative").optional()
+    ),
+    maxPrice: z.preprocess(
+      emptyStringToUndefined,
+      z.coerce.number().min(0, "maxPrice must be non-negative").optional()
+    ),
+  })
+  .refine(
+    (data) => !data.startDate || !data.endDate || data.startDate <= data.endDate,
+    {
+      message: "startDate must be less than or equal to endDate",
+      path: ["startDate"],
+    }
+  )
+  .refine(
+    (data) =>
+      data.minPrice === undefined ||
+      data.maxPrice === undefined ||
+      data.minPrice <= data.maxPrice,
+    {
+      message: "minPrice must be less than or equal to maxPrice",
+      path: ["minPrice"],
+    }
+  );
+
+export type SearchEventsQuery = z.infer<typeof searchEventsQuerySchema>;
