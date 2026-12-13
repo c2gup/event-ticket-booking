@@ -1,12 +1,17 @@
 import type { Request, Response } from "express";
 import {
+  addEventSeats,
   createEvent,
   deleteEvent,
   getUpcomingEvents,
   searchUpcomingEventsByName,
   updateEvent,
 } from "../services/event.service.js";
-import type { CreateEventInput, UpdateEventInput } from "../validators/event.validator.js";
+import type {
+  AddSeatsInput,
+  CreateEventInput,
+  UpdateEventInput,
+} from "../validators/event.validator.js";
 
 /**
  * Handles event creation requests.
@@ -69,5 +74,19 @@ export const remove = async (req: Request, res: Response): Promise<void> => {
   res.status(200).json({
     success: true,
     message: "Event deleted successfully",
+  });
+};
+
+/**
+ * Handles adding seats to an existing event.
+ */
+export const addSeats = async (req: Request, res: Response): Promise<void> => {
+  const eventId = typeof req.params.id === "string" ? req.params.id : "";
+  const { seats } = req.body as AddSeatsInput;
+  const updatedEvent = await addEventSeats(eventId, seats);
+
+  res.status(200).json({
+    success: true,
+    data: updatedEvent,
   });
 };

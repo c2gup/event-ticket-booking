@@ -173,5 +173,14 @@
  *           type: array
  *           items:
  *             $ref: "#/components/schemas/Event"
+ *     AddSeatsRequest:
+ *       type: object
+ *       required:
+ *         - seats
+ *       properties:
+ *         seats:
+ *           type: integer
+ *           minimum: 1
+ *           example: 5
  */
 export {};

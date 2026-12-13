@@ -233,5 +233,81 @@
  *             example:
  *               success: false
  *               message: Cannot delete event with confirmed bookings
+ * /api/events/{id}/add-seats:
+ *   post:
+ *     summary: Add seats to an existing event
+ *     description: Atomically increases both totalSeats and availableSeats for an existing event without affecting existing bookings. Requires an authenticated admin user.
+ *     tags:
+ *       - Events
+ *     security:
+ *       - bearerAuth: []
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *         description: MongoDB ObjectId of the event.
+ *         example: 675b9e8f1c2d3e4f5a6b7c90
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             $ref: "#/components/schemas/AddSeatsRequest"
+ *     responses:
+ *       200:
+ *         description: Seats added and updated event returned
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/EventResponse"
+ *       400:
+ *         description: Invalid event ID or payload validation failure
+ *         content:
+ *           application/json:
+ *             schema:
+ *               oneOf:
+ *                 - $ref: "#/components/schemas/ValidationErrorResponse"
+ *                 - $ref: "#/components/schemas/ErrorResponse"
+ *             examples:
+ *               validationError:
+ *                 summary: Payload validation failure
+ *                 value:
+ *                   success: false
+ *                   message: Validation failed
+ *                   errors: []
+ *               invalidEventId:
+ *                 summary: Invalid MongoDB event ID
+ *                 value:
+ *                   success: false
+ *                   message: Invalid event ID
+ *       401:
+ *         description: Authentication required or token invalid/expired
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ErrorResponse"
+ *             example:
+ *               success: false
+ *               message: Authentication token is required
+ *       403:
+ *         description: Forbidden — admin role required
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ErrorResponse"
+ *             example:
+ *               success: false
+ *               message: "Forbidden: insufficient permissions"
+ *       404:
+ *         description: Event not found
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ErrorResponse"
+ *             example:
+ *               success: false
+ *               message: Event not found
  */
 export {};

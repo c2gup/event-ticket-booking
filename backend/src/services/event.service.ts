@@ -116,3 +116,24 @@ export const deleteEvent = async (eventId: string): Promise<void> => {
 
   await event.deleteOne();
 };
+
+/**
+ * Atomically increases totalSeats and availableSeats for an existing event.
+ */
+export const addEventSeats = async (eventId: string, seats: number) => {
+  if (!mongoose.isValidObjectId(eventId)) {
+    throw new AppError(400, "Invalid event ID");
+  }
+
+  const updatedEvent = await Event.findByIdAndUpdate(
+    eventId,
+    { $inc: { totalSeats: seats, availableSeats: seats } },
+    { returnDocument: "after" }
+  );
+
+  if (!updatedEvent) {
+    throw new AppError(404, "Event not found");
+  }
+
+  return updatedEvent;
+};

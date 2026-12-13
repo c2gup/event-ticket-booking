@@ -1,10 +1,21 @@
 import { Router } from "express";
 import { book } from "../controllers/booking.controller.js";
-import { create, list, remove, search, update } from "../controllers/event.controller.js";
+import {
+  addSeats,
+  create,
+  list,
+  remove,
+  search,
+  update,
+} from "../controllers/event.controller.js";
 import { authenticate, authorizeRoles } from "../middlewares/auth.middleware.js";
 import { validateBody } from "../middlewares/validate.middleware.js";
 import { bookEventSchema } from "../validators/booking.validator.js";
-import { createEventSchema, updateEventSchema } from "../validators/event.validator.js";
+import {
+  addSeatsSchema,
+  createEventSchema,
+  updateEventSchema,
+} from "../validators/event.validator.js";
 
 const router = Router();
 
@@ -39,6 +50,14 @@ router.post(
   authenticate,
   validateBody(bookEventSchema),
   book
+);
+
+router.post(
+  "/:id/add-seats",
+  authenticate,
+  authorizeRoles("admin"),
+  validateBody(addSeatsSchema),
+  addSeats
 );
 
 export default router;

@@ -18,3 +18,12 @@ export type CreateEventInput = z.infer<typeof createEventSchema>;
 export const updateEventSchema = createEventSchema.omit({ eventCode: true }).partial();
 
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
+export const addSeatsSchema = z.object({
+  seats: z
+    .number()
+    .int("Seats must be a whole number")
+    .min(1, "At least 1 seat must be added"),
+});
+
+export type AddSeatsInput = z.infer<typeof addSeatsSchema>;
