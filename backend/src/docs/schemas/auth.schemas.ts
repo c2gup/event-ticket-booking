@@ -11,6 +11,7 @@
  *       properties:
  *         name:
  *           type: string
+ *           minLength: 1
  *           example: John Doe
  *         email:
  *           type: string
@@ -21,7 +22,7 @@
  *           format: password
  *           minLength: 6
  *           example: Password123!
- *     AuthUser:
+ *     User:
  *       type: object
  *       required:
  *         - id
@@ -65,7 +66,7 @@
  *             - token
  *           properties:
  *             user:
- *               $ref: "#/components/schemas/AuthUser"
+ *               $ref: "#/components/schemas/User"
  *             token:
  *               type: string
  *               example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
@@ -82,6 +83,7 @@
  *         password:
  *           type: string
  *           format: password
+ *           minLength: 1
  *           example: Password123!
  *     LoginResponse:
  *       type: object
@@ -103,7 +105,7 @@
  *             - token
  *           properties:
  *             user:
- *               $ref: "#/components/schemas/AuthUser"
+ *               $ref: "#/components/schemas/User"
  *             token:
  *               type: string
  *               example: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
