@@ -4,6 +4,7 @@ import { User } from "../models/user.model.js";
 import type { RegisterInput } from "../validators/auth.validator.js";
 
 const SALT_ROUNDS = 10;
+const JWT_EXPIRES_IN = "7d";
 
 const getJwtSecret = (): string => {
   const secret = process.env.JWT_SECRET;
@@ -23,15 +24,33 @@ export interface AuthUserDTO {
   role: "user" | "admin";
 }
 
-export interface RegisterResult {
+export interface AuthResult {
   user: AuthUserDTO;
   token: string;
 }
 
+const signAuthToken = (userId: string, role: AuthUserDTO["role"]): string => {
+  return jwt.sign({ userId, role }, getJwtSecret(), {
+    expiresIn: JWT_EXPIRES_IN,
+  });
+};
+
+const toAuthUserDTO = (user: {
+  _id: { toString(): string };
+  name: string;
+  email: string;
+  role: AuthUserDTO["role"];
+}): AuthUserDTO => ({
+  id: user._id.toString(),
+  name: user.name,
+  email: user.email,
+  role: user.role,
+});
+
 /**
  * Registers a new user, hashes their password, and issues a JWT token.
  */
-export const registerUser = async (input: RegisterInput): Promise<RegisterResult> => {
+export const registerUser = async (input: RegisterInput): Promise<AuthResult> => {
   const hashedPassword = await bcrypt.hash(input.password, SALT_ROUNDS);
 
   const createdUser = await User.create({
@@ -40,19 +59,8 @@ export const registerUser = async (input: RegisterInput): Promise<RegisterResult
     password: hashedPassword,
   });
 
-  const token = jwt.sign(
-    { userId: createdUser._id.toString(), role: createdUser.role },
-    getJwtSecret(),
-    { expiresIn: "7d" }
-  );
+  const user = toAuthUserDTO(createdUser);
+  const token = signAuthToken(user.id, user.role);
 
-  return {
-    user: {
-      id: createdUser._id.toString(),
-      name: createdUser.name,
-      email: createdUser.email,
-      role: createdUser.role,
-    },
-    token,
-  };
+  return { user, token };
 };
