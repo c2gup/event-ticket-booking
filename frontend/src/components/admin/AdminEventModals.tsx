@@ -102,10 +102,10 @@ export function EventDetailsModal({
             </div>
             <div className="flex flex-col gap-0.5">
               <span className="text-xs font-semibold text-light-on-surface-variant">
-                Event ID
+                Total Capacity
               </span>
-              <span className="truncate font-mono text-xs text-light-on-surface-variant">
-                {event._id}
+              <span className="font-mono text-xs text-light-on-surface tabular-nums">
+                {event.totalSeats} seats
               </span>
             </div>
           </div>
@@ -338,7 +338,7 @@ function EditEventBody({
       <header className="flex items-start justify-between gap-4 border-b border-light-outline-variant pb-4">
         <div>
           <span className="font-mono text-xs font-medium text-light-primary">
-            {event.eventCode} (immutable)
+            Code: {event.eventCode}
           </span>
           <h3
             id="edit-modal-title"

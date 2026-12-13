@@ -1,27 +1,8 @@
 import { Ticket } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import type { ApiHealthStatus } from './MainLayout';
 
-interface FooterProps {
-  apiStatus: ApiHealthStatus;
-}
-
-export function Footer({ apiStatus }: FooterProps) {
+export function Footer() {
   const currentYear = new Date().getFullYear();
-
-  const statusText =
-    apiStatus === 'ready'
-      ? 'GET /api/health · 200 OK'
-      : apiStatus === 'offline'
-        ? 'GET /api/health · Unavailable'
-        : 'GET /api/health · Checking...';
-
-  const statusColor =
-    apiStatus === 'ready'
-      ? 'text-success'
-      : apiStatus === 'offline'
-        ? 'text-light-error'
-        : 'text-warning';
 
   return (
     <footer className="mt-auto border-t border-light-outline-variant bg-light-surface-container-low">
@@ -36,7 +17,7 @@ export function Footer({ apiStatus }: FooterProps) {
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-6">
+        <nav aria-label="Footer navigation" className="flex flex-wrap items-center gap-6">
           <Link
             to="/"
             className="text-xs font-medium text-light-on-surface-variant transition-colors hover:text-light-on-surface"
@@ -55,10 +36,7 @@ export function Footer({ apiStatus }: FooterProps) {
           >
             Organizer Portal
           </Link>
-          <span className={`font-mono text-xs font-medium ${statusColor}`}>
-            {statusText}
-          </span>
-        </div>
+        </nav>
       </div>
     </footer>
   );

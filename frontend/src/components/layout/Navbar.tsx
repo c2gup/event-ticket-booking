@@ -9,13 +9,8 @@ import {
 } from 'lucide-react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
-import type { ApiHealthStatus } from './MainLayout';
 
-interface NavbarProps {
-  apiStatus: ApiHealthStatus;
-}
-
-export function Navbar({ apiStatus }: NavbarProps) {
+export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const navListId = useId();
   const navigate = useNavigate();
@@ -28,13 +23,6 @@ export function Navbar({ apiStatus }: NavbarProps) {
     closeMenu();
     navigate('/login');
   };
-
-  const statusConfig =
-    apiStatus === 'ready'
-      ? { dot: 'bg-success', label: 'API Ready' }
-      : apiStatus === 'offline'
-        ? { dot: 'bg-light-error', label: 'API Offline' }
-        : { dot: 'bg-warning', label: 'Checking API' };
 
   return (
     <header className="sticky top-0 z-30 border-b border-light-outline-variant bg-light-surface/95 backdrop-blur">
@@ -78,16 +66,6 @@ export function Navbar({ apiStatus }: NavbarProps) {
         </div>
 
         <div className="flex items-center gap-3">
-          <div className="hidden items-center gap-2 rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1 sm:inline-flex">
-            <span
-              className={`size-2 rounded-full ${statusConfig.dot}`}
-              aria-hidden="true"
-            />
-            <span className="font-mono text-xs font-medium text-light-on-surface-variant">
-              {statusConfig.label}
-            </span>
-          </div>
-
           {isAuthenticated && user ? (
             <div className="hidden items-center gap-2.5 md:flex">
               <div className="inline-flex items-center gap-2 rounded-full border border-light-outline-variant bg-light-surface-container-lowest px-3 py-1.5 text-sm">
